@@ -1,16 +1,69 @@
-# React + Vite
+*Лабораторная работа №10 - Личный планировщик задач (ToDo Pro)*
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<img width="1317" height="739" alt="Снимок экрана 2025-12-25 085419" src="https://github.com/user-attachments/assets/d74c635c-8b7a-4609-aaf9-2bca0736e960" />
 
-Currently, two official plugins are available:
+<img width="1284" height="900" alt="Снимок экрана 2025-12-25 085559" src="https://github.com/user-attachments/assets/59830d7f-8ffa-463b-ac4e-286989ec38ae" />
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+**Описание функционала**
 
-## React Compiler
+- Добавление задач с указанием текста и срока выполнения (дата)  
+- Отметка задачи как выполненной (чекбокс + перечёркивание текста)  
+- Удаление задач  
+- Три фильтра: Все / Сегодня / Завтра  
+- Мини-статистика: всего задач / выполнено / осталось  
+- Полное локальное сохранение в `localStorage` (задачи не теряются при перезагрузке страницы)  
+- Адаптивная вёрстка (удобно на мобильных устройствах)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Используемое API**
 
-## Expanding the ESLint configuration
+В данном проекте "внешние API не используются" — все данные хранятся локально в браузере (localStorage).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+**Примеры запросов**
+
+Поскольку внешний API не применяется, запросы к серверу отсутствуют. Пример структуры данных задачи (JSON в localStorage):
+
+  {
+    "id": "1735147200000",
+    "text": "Купить подарки на Новый год",
+    "dueDate": "2025-12-30",
+    "completed": false
+  },
+  {
+    "id": "1735233600000",
+    "text": "Подготовить отчёт по лабе №10",
+    "dueDate": "2025-12-25",
+    "completed": true
+  }
+
+**Какие части сгенерировал ИИ**
+
+1) Начальная структура компонентов (App, TaskForm, TaskList, TaskItem, Filters, Stats)
+2) Базовая логика работы с localStorage (чтение/запись)
+3) ункция фильтрации задач по сегодняшней/завтрашней дате
+4) Анимация появления задач (@keyframes fadeIn)
+
+**Какие части написаны/доработаны вручную**
+
+1) Полная интеграция всех компонентов между собой
+2) Корректная работа фильтров (особенно сравнение дат)
+3) Обработка пустого состояния и адаптивность на мобильных устройствах
+4) Исправление мелких багов после генерации (например, порядок свойств background-clip)
+5) Русский интерфейс, тексты, плейсхолдеры
+6) Финальная структура и чистка кода (удаление ненужных Tailwind-остатков)
+7) Ручная настройка стилей под личные предпочтения (цвета, отступы, тени)
+
+**Какие ошибки возникли при интеграции**
+
+- Бесконечный цикл useEffect при сохранении в localStorage
+- Задачи исчезали после перезагрузки страницы (localStorage не читался при первом монтировании)
+- Фильтр "Сегодня" и "Завтра" не работал корректно (разница в часовых поясах и формате дат)
+- Предупреждение в редакторе о -webkit-background-clip: text (устаревший vendor prefix)
+- При добавлении задачи без даты — дата отображалась как "Срок: " (лишний текст)
+
+**Как были решены возникшие ошибки**
+
+- Добавлены правильные зависимости в useEffect: [tasks] → цикл исчез
+- Инициализация состояния через функцию: useState(() => { ... localStorage.getItem ... })
+- Приведение дат к строке формата YYYY-MM-DD через toISOString().split('T')[0] — убраны проблемы с часовыми поясами
+- Правильный порядок свойств: background-clip: text перед -webkit- + color: transparent — предупреждение исчезло
+- Условный рендер для даты: {task.dueDate && <span>Срок: {task.dueDate}</span>} — лишний текст пропал
